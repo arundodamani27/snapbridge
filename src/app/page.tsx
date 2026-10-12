@@ -1,7 +1,8 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   Upload,
-  Download,
+  FileText,
   ArrowRight,
   Timer,
   KeyRound,
@@ -10,11 +11,20 @@ import {
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 
+export const metadata: Metadata = {
+  title: "VanishlyShare | Temporary file and text sharing",
+  description:
+    "Share a file or a note with a 6-character code or QR. No account, and everything deletes itself.",
+};
+
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#4fffb0]/60";
+
 const STEPS = [
   {
     num: "1",
-    title: "Drop your file",
-    desc: "Any file up to 50MB — video and audio aren't supported.",
+    title: "Add your file or text",
+    desc: "Files up to 50MB, or paste a note, link, or snippet.",
   },
   {
     num: "2",
@@ -32,22 +42,22 @@ const TRUST_POINTS = [
   {
     icon: KeyRound,
     title: "No account",
-    desc: "Nothing to sign up for, nothing tied to your identity.",
+    desc: "Nothing to sign up for and nothing to install.",
   },
   {
     icon: ShieldCheck,
     title: "Code-gated access",
-    desc: "Only someone with the exact code can open the file.",
+    desc: "Only someone with the code or QR can open it.",
   },
   {
     icon: Timer,
-    title: "Ten-minute lifespan",
-    desc: "Every file clears itself out automatically, no cleanup needed.",
+    title: "Built to vanish",
+    desc: "Files expire in ten minutes. Texts can also burn after one read.",
   },
   {
     icon: QrCode,
     title: "Works on any device",
-    desc: "Scan the QR or type the code — no app install either side.",
+    desc: "Scan the QR or type the code, with no app on either side.",
   },
 ];
 
@@ -55,97 +65,125 @@ const STACK = ["Next.js", "TypeScript", "Tailwind CSS", "Supabase", "Vercel"];
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-[#0a0a0f] overflow-x-hidden">
+    <main className="relative min-h-screen overflow-x-hidden bg-[#0b0b12]">
+      {/* Background glow + grid (same as share/receive pages) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-[560px]
+                   bg-[radial-gradient(60%_60%_at_50%_0%,rgba(79,255,176,0.12),transparent_70%)]"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-[0.04]
+                   [background-image:linear-gradient(#fff_1px,transparent_1px),linear-gradient(90deg,#fff_1px,transparent_1px)]
+                   [background-size:48px_48px]
+                   [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]"
+      />
+
       <Navbar />
 
       {/* Hero */}
-      <section className="relative max-w-5xl mx-auto px-6 pt-20 pb-24">
-        <div className="absolute top-10 left-1/3 -translate-x-1/2 w-[500px] h-[260px] bg-[#4fffb0]/[0.04] rounded-full blur-3xl pointer-events-none" />
-
-        <div className="relative grid lg:grid-cols-[1fr_auto] gap-12 lg:gap-16 items-center">
+      <section className="relative mx-auto max-w-5xl px-6 pb-24 pt-20">
+        <div className="relative grid items-center gap-12 lg:grid-cols-[1fr_auto] lg:gap-16">
           <div>
-            <div className="inline-flex items-center gap-2 mb-7 px-3 py-1 rounded-full border border-[#2a2a38]">
+            <div className="mb-7 inline-flex items-center gap-2 rounded-full border border-[#2a2a38] bg-[#111118]/60 px-3 py-1.5">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-[#4fffb0] opacity-60" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-[#4fffb0]" />
+                <span className="absolute inline-flex h-full w-full rounded-full bg-[#4fffb0] opacity-60 motion-safe:animate-ping" />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#4fffb0]" />
               </span>
-              <span className="font-mono text-[11px] text-[#8884a0]">
-                storage online, nothing kept
+              <span className="font-mono text-xs text-[#8f8aa6]">
+                No account · Auto-deletes
               </span>
             </div>
 
-            <h1 className="text-5xl sm:text-6xl font-black tracking-tight text-white mb-6 leading-[1.05] max-w-lg">
-              Send a file.
-              <br />
-              It&apos;s gone in ten minutes.
+            <h1 className="mb-6 max-w-lg text-5xl font-black leading-[1.05] tracking-tight text-white sm:text-6xl">
+              Hand off a file or note.{" "}
+              <span className="bg-gradient-to-r from-[#4fffb0] to-[#7cf0ff] bg-clip-text text-transparent">
+                Then it&apos;s gone.
+              </span>
             </h1>
 
-            <p className="text-[#8884a0] text-lg mb-10 max-w-md leading-relaxed">
-              Drop a file, get a 6-digit code, hand it off to any device. No
-              account, no history — Vanishly clears everything out on its
-              own.
+            <p className="mb-10 max-w-md text-lg leading-relaxed text-[#b7b0c9]">
+              Drop a file or paste text, get a 6-character code, and open it on
+              any device. No account, no history. Everything deletes itself.
             </p>
 
-            <div className="flex flex-col sm:flex-row gap-3 mb-12">
+            {/* Send actions */}
+            <div className="mb-4 flex flex-col gap-3 sm:flex-row">
               <Link
                 href="/upload"
-                className="group inline-flex items-center justify-center gap-2 bg-[#4fffb0] text-[#0a0a0f] px-7 py-3.5 rounded-xl font-bold text-sm tracking-wide hover:bg-[#3aefa0] transition-all duration-150 hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4fffb0]"
+                className={`group inline-flex items-center justify-center gap-2 rounded-xl bg-[#4fffb0] px-7 py-3.5 text-sm font-bold tracking-wide text-[#0a0a0f] transition duration-150 hover:bg-[#3aefa0] motion-safe:hover:-translate-y-0.5 ${focusRing}`}
               >
                 <Upload size={16} strokeWidth={2.5} />
                 Upload a file
                 <ArrowRight
                   size={14}
                   strokeWidth={2.5}
-                  className="group-hover:translate-x-0.5 transition-transform"
+                  className="transition-transform group-hover:translate-x-0.5"
                 />
               </Link>
 
               <Link
-                href="/receive"
-                className="inline-flex items-center justify-center gap-2 border border-[#2a2a38] text-white px-7 py-3.5 rounded-xl font-semibold text-sm tracking-wide hover:border-[#4fffb0] hover:text-[#4fffb0] transition-all duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4fffb0]"
+                href="/share-text"
+                className={`inline-flex items-center justify-center gap-2 rounded-xl border border-[#2a2a38] bg-[#111118] px-7 py-3.5 text-sm font-semibold tracking-wide text-white transition duration-150 hover:border-[#4fffb0] hover:text-[#4fffb0] motion-safe:hover:-translate-y-0.5 ${focusRing}`}
               >
-                <Download size={16} strokeWidth={2} />
-                Enter a code
+                <FileText size={16} strokeWidth={2} />
+                Share text
               </Link>
             </div>
 
-            <div className="flex gap-8">
+            {/* Receive */}
+            <p className="mb-12 text-sm text-[#8f8aa6]">
+              Got a code? Receive a{" "}
+              <Link
+                href="/receive"
+                className={`rounded text-[#dfe5ef] underline decoration-[#2a2a38] underline-offset-4 transition hover:text-[#4fffb0] hover:decoration-[#4fffb0] ${focusRing}`}
+              >
+                file
+              </Link>{" "}
+              or{" "}
+              <Link
+                href="/receive-text"
+                className={`rounded text-[#dfe5ef] underline decoration-[#2a2a38] underline-offset-4 transition hover:text-[#4fffb0] hover:decoration-[#4fffb0] ${focusRing}`}
+              >
+                text
+              </Link>
+              .
+            </p>
+
+            <dl className="flex gap-8">
               <div>
-                <p className="text-xl font-bold text-white">50MB</p>
-                <p className="text-xs text-[#8884a0]">max file size</p>
+                <dt className="sr-only">Max file size</dt>
+                <dd className="text-xl font-bold text-white">50MB</dd>
+                <p className="text-xs text-[#8f8aa6]" aria-hidden="true">max file size</p>
               </div>
-              <div className="w-px bg-[#2a2a38]" />
+              <div className="w-px bg-[#2a2a38]" aria-hidden="true" />
               <div>
-                <p className="text-xl font-bold text-white">6 digits</p>
-                <p className="text-xs text-[#8884a0]">access code</p>
+                <dt className="sr-only">Access code length</dt>
+                <dd className="text-xl font-bold text-white">6 characters</dd>
+                <p className="text-xs text-[#8f8aa6]" aria-hidden="true">access code</p>
               </div>
-              <div className="w-px bg-[#2a2a38]" />
+              <div className="w-px bg-[#2a2a38]" aria-hidden="true" />
               <div>
-                <p className="text-xl font-bold text-white">10 min</p>
-                <p className="text-xs text-[#8884a0]">auto expiry</p>
+                <dt className="sr-only">Auto expiry</dt>
+                <dd className="text-xl font-bold text-white">10 min</dd>
+                <p className="text-xs text-[#8f8aa6]" aria-hidden="true">auto expiry</p>
               </div>
-            </div>
+            </dl>
           </div>
 
-          {/* Expiry ring — the one deliberate motion moment on the page */}
+          {/* Expiry ring (decorative) */}
           <div
-            className="hidden lg:flex items-center justify-center shrink-0"
+            className="relative hidden h-[220px] w-[220px] shrink-0 lg:block"
             aria-hidden="true"
           >
             <svg
               width="220"
               height="220"
               viewBox="0 0 220 220"
-              className="motion-reduce:[&_.ring-drain]:animation-none"
+              className="absolute inset-0"
             >
-              <circle
-                cx="110"
-                cy="110"
-                r="92"
-                fill="none"
-                stroke="#2a2a38"
-                strokeWidth="2"
-              />
+              <circle cx="110" cy="110" r="92" fill="none" stroke="#2a2a38" strokeWidth="2" />
               <circle
                 className="ring-drain"
                 cx="110"
@@ -158,88 +196,65 @@ export default function Home() {
                 strokeDasharray="578"
                 transform="rotate(-90 110 110)"
               />
-              <foreignObject x="55" y="55" width="110" height="110">
-                <div className="w-full h-full flex flex-col items-center justify-center gap-1">
-                  <span className="font-mono text-2xl font-medium text-white tracking-wider">
-                    X9K2QP
-                  </span>
-                  <span className="font-mono text-[10px] text-[#8884a0]">
-                    expires in 10:00
-                  </span>
-                </div>
-              </foreignObject>
             </svg>
-            <style>{`
-              @keyframes ring-drain {
-                from { stroke-dashoffset: 0; }
-                to { stroke-dashoffset: 578; }
-              }
-              .ring-drain {
-                animation: ring-drain 10s linear infinite;
-              }
-              @media (prefers-reduced-motion: reduce) {
-                .ring-drain { animation: none; stroke-dashoffset: 300; }
-              }
-            `}</style>
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-1">
+              <span className="font-mono text-2xl font-medium tracking-wider text-white">
+                X9K2QP
+              </span>
+              <span className="font-mono text-xs text-[#8f8aa6]">expires in 10 min</span>
+            </div>
           </div>
         </div>
       </section>
 
-      {/* How it works — connected sequence, not boxed cards */}
-      <section className="max-w-5xl mx-auto px-6 pb-24">
-        <h2 className="text-2xl font-bold text-white mb-10">How it works</h2>
+      {/* How it works */}
+      <section className="relative mx-auto max-w-5xl px-6 pb-24">
+        <h2 className="mb-10 text-2xl font-bold text-white">How it works</h2>
 
-        <div className="relative grid sm:grid-cols-3 gap-8 sm:gap-6">
+        <ol className="relative grid gap-8 sm:grid-cols-3 sm:gap-6">
           <div
-            className="hidden sm:block absolute top-5 left-[16.5%] right-[16.5%] h-px bg-[#2a2a38]"
+            className="absolute left-[16.5%] right-[16.5%] top-5 hidden h-px bg-[#2a2a38] sm:block"
             aria-hidden="true"
           />
-
           {STEPS.map((step) => (
-            <div key={step.num} className="relative">
-              <div className="w-10 h-10 rounded-full bg-[#111118] border border-[#2a2a38] flex items-center justify-center font-mono text-sm text-[#4fffb0] mb-4 relative z-10">
+            <li key={step.num} className="relative">
+              <div className="relative z-10 mb-4 flex h-10 w-10 items-center justify-center rounded-full border border-[#2a2a38] bg-[#111118] font-mono text-sm text-[#4fffb0]">
                 {step.num}
               </div>
-              <p className="text-white text-base font-semibold mb-1.5">
-                {step.title}
-              </p>
-              <p className="text-[#8884a0] text-sm leading-relaxed max-w-[26ch]">
+              <p className="mb-1.5 text-base font-semibold text-white">{step.title}</p>
+              <p className="max-w-[26ch] text-sm leading-relaxed text-[#8f8aa6]">
                 {step.desc}
               </p>
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
+
+        <p className="mt-8 text-xs text-[#8f8aa6]">
+          Video and audio files aren&apos;t supported.
+        </p>
       </section>
 
-      {/* Trust — manifesto + checklist, replaces the old duplicated card grid */}
-      <section className="max-w-5xl mx-auto px-6 pb-24">
-        <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] gap-10 lg:gap-16 bg-[#111118] border border-[#2a2a38] rounded-2xl p-8 sm:p-10">
+      {/* Trust */}
+      <section className="relative mx-auto max-w-5xl px-6 pb-24">
+        <div className="grid gap-10 rounded-2xl border border-[#2a2a38] bg-[#111118]/80 p-8 backdrop-blur-sm sm:p-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:gap-16">
           <div>
-            <h2 className="text-2xl font-bold text-white mb-4 leading-snug">
+            <h2 className="mb-4 text-2xl font-bold leading-snug text-white">
               Nothing to manage, nothing left behind.
             </h2>
-            <p className="text-[#8884a0] text-sm leading-relaxed max-w-sm">
-              Vanishly isn&apos;t trying to be a file host. It&apos;s a hand-off — the
-              file exists just long enough to reach the other device, then
-              it&apos;s deleted whether you remember to or not.
+            <p className="max-w-sm text-sm leading-relaxed text-[#b7b0c9]">
+              Vanishly isn&apos;t trying to be a file host. It&apos;s a hand-off.
+              What you share exists just long enough to reach the other
+              device, then it&apos;s deleted whether you remember to or not.
             </p>
           </div>
 
-          <div className="grid sm:grid-cols-2 gap-x-8 gap-y-7">
+          <div className="grid gap-x-8 gap-y-7 sm:grid-cols-2">
             {TRUST_POINTS.map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex gap-3.5">
-                <Icon
-                  size={18}
-                  strokeWidth={1.75}
-                  className="text-[#4fffb0] mt-0.5 shrink-0"
-                />
+                <Icon size={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-[#4fffb0]" />
                 <div>
-                  <p className="text-white text-sm font-semibold mb-1">
-                    {title}
-                  </p>
-                  <p className="text-[#8884a0] text-[13px] leading-relaxed">
-                    {desc}
-                  </p>
+                  <p className="mb-1 text-sm font-semibold text-white">{title}</p>
+                  <p className="text-sm leading-relaxed text-[#8f8aa6]">{desc}</p>
                 </div>
               </div>
             ))}
@@ -248,13 +263,13 @@ export default function Home() {
       </section>
 
       {/* Footer */}
-      <footer className="border-t border-[#2a2a38] py-10">
-        <div className="max-w-5xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+      <footer className="relative border-t border-[#2a2a38] py-10">
+        <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 px-6 sm:flex-row">
+          <div className="flex flex-wrap items-center justify-center gap-2 sm:justify-start">
             {STACK.map((tech) => (
               <span
                 key={tech}
-                className="text-[11px] text-[#8884a0] px-2.5 py-1 rounded-md bg-[#111118] border border-[#2a2a38]"
+                className="rounded-md border border-[#2a2a38] bg-[#111118] px-2.5 py-1 text-xs text-[#8f8aa6]"
               >
                 {tech}
               </span>
@@ -265,22 +280,16 @@ export default function Home() {
             href="https://github.com/arundodamani27/vanishly"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 text-[#8884a0] hover:text-[#4fffb0] transition-colors text-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4fffb0] rounded"
+            className={`inline-flex items-center gap-2 rounded text-sm text-[#8f8aa6] transition-colors hover:text-[#4fffb0] ${focusRing}`}
           >
-            <svg
-              aria-hidden="true"
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="currentColor"
-            >
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
               <path d="M12 .5a12 12 0 0 0-3.79 23.39c.6.11.82-.26.82-.58v-2.04c-3.34.73-4.04-1.61-4.04-1.61-.55-1.39-1.33-1.76-1.33-1.76-1.09-.75.08-.74.08-.74 1.2.09 1.83 1.23 1.83 1.23 1.07 1.83 2.8 1.3 3.49.99.11-.77.42-1.3.76-1.6-2.67-.3-5.47-1.33-5.47-5.93 0-1.31.47-2.38 1.23-3.22-.12-.3-.53-1.52.12-3.17 0 0 1-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.3-1.55 3.3-1.23 3.3-1.23.65 1.65.24 2.87.12 3.17.76.84 1.23 1.91 1.23 3.22 0 4.61-2.8 5.62-5.48 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.57A12 12 0 0 0 12 .5Z" />
             </svg>
             Source
           </a>
         </div>
 
-        <p className="text-center text-xs text-[#666] mt-8">Built by Arun</p>
+        <p className="mt-8 text-center text-xs text-[#8f8aa6]">Built by Arun</p>
       </footer>
     </main>
   );

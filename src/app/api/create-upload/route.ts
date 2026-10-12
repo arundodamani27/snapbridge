@@ -14,7 +14,7 @@ async function generateUniqueCode() {
   let exists = true;
 
   while (exists) {
-    accessCode = generateCode();
+    accessCode = generateCode().toUpperCase();
 
     const { data } = await supabaseAdmin
       .from("temporary_files")
@@ -25,7 +25,7 @@ async function generateUniqueCode() {
     exists = !!data;
   }
 
-  return accessCode;
+  return accessCode.toUpperCase();
 }
 export async function POST(request: Request) {
   try {
@@ -58,7 +58,7 @@ if (filePaths.length > 0) {
     
    const { files } = await request.json();
 
-   const accessCode = await generateUniqueCode();
+   const accessCode = (await generateUniqueCode()).toUpperCase();
 
     if (
   !files ||
