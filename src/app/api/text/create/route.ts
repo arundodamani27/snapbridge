@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { nanoid } from "nanoid";
+import { customAlphabet } from "nanoid";
 import { supabaseAdmin } from "@/lib/supabase/admin";
 
 export const runtime = "nodejs";
@@ -7,6 +7,10 @@ export const runtime = "nodejs";
 const MAX_TEXT_LENGTH = 100_000;
 const EXPIRY_MINUTES = 10;
 const ONCE_BACKUP_HOURS = 24;
+const generateAccessCode = customAlphabet(
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+  6
+);
 
 export async function POST(request: Request) {
   try {
@@ -58,7 +62,7 @@ export async function POST(request: Request) {
 
     // Retry in the unlikely event of a duplicate code.
     for (let attempt = 0; attempt < 5; attempt++) {
-      const accessCode = nanoid(6).toUpperCase();
+      const accessCode = generateAccessCode();
 
       const { data, error } = await supabaseAdmin
         .from("temporary_texts")
